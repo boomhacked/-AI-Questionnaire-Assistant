@@ -1,0 +1,146 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', 'Roboto', 'Oxygen',
+    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background: #fafbfc;
+  color: #1a1a1a;
+}
+
+.App {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.App-header {
+  background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #d946ef 100%);
+  color: white;
+  padding: 48px 32px;
+  text-align: center;
+  box-shadow: 0 4px 16px rgba(99, 102, 241, 0.15);
+  position: relative;
+  overflow: hidden;
+}
+
+.App-header::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 100%);
+  pointer-events: none;
+}
+
+.App-header h1 {
+  margin: 0 0 12px 0;
+  font-size: 40px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  position: relative;
+  z-index: 1;
+}
+
+.App-header p {
+  margin: 0;
+  opacity: 0.95;
+  font-size: 18px;
+  font-weight: 400;
+  position: relative;
+  z-index: 1;
+}
+
+.App-nav {
+  background: white;
+  padding: 0 32px;
+  display: flex;
+  gap: 4px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.nav-btn {
+  background: none;
+  border: none;
+  padding: 18px 28px;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 600;
+  color: #6b7280;
+  border-bottom: 3px solid transparent;
+  transition: all 0.2s ease;
+  position: relative;
+}
+
+.nav-btn:hover {
+  color: #374151;
+  background: #f9fafb;
+}
+
+.nav-btn.active {
+  color: #6366f1;
+  border-bottom-color: #6366f1;
+  background: #f9fafb;
+}
+
+.App-main {
+  flex: 1;
+  padding: 32px 0;
+  max-width: 1400px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.App-footer {
+  background: linear-gradient(to right, #1f2937, #111827);
+  color: #9ca3af;
+  text-align: center;
+  padding: 24px;
+  font-size: 14px;
+  border-top: 1px solid #374151;
+}
+
+.App-footer p {
+  margin: 0;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .App-header {
+    padding: 32px 20px;
+  }
+
+  .App-header h1 {
+    font-size: 28px;
+  }
+  
+  .App-header p {
+    font-size: 15px;
+  }
+  
+  .App-nav {
+    padding: 0 16px;
+  }
+  
+  .nav-btn {
+    padding: 14px 20px;
+    font-size: 14px;
+  }
+
+  .App-main {
+    padding: 20px 0;
+  }
+}
+

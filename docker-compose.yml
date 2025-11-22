@@ -1,0 +1,132 @@
+version: '3.8'
+
+services:
+  # Ollama service for LLM with curl/wget installed
+  ollama:
+    build:
+      context: ./ollama
+      dockerfile: Dockerfile
+    container_name: questionnaire-ollama
+    # SECURITY: Do not expose ports to host - only internal network access
+    expose:
+      - "11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    command: serve
+    networks:
+      - backend-network
+    deploy:
+      resources:
+        limits:
+          cpus: '4'
+          memory: 16G
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:11434/api/tags"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    security_opt:
+      - no-new-privileges:true
+    read_only: false  # Ollama needs write access for model storage
+
+  # Backend API service
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: questionnaire-backend
+    # SECURITY: Do not expose port to host - only accessible via frontend network
+    expose:
+      - "8000"
+    volumes:
+      - backend_data:/app/data
+    environment:
+      - OLLAMA_BASE_URL=http://ollama:11434
+      - OLLAMA_HOST=http://ollama:11434
+      - OLLAMA_MODEL=llama3.1:8b-instruct-fp16
+      - UPLOAD_DIR=/app/data/uploads
+      - OUTPUT_DIR=/app/data/outputs
+      - CHROMA_DIR=/app/data/chroma
+      - ALLOWED_ORIGINS=*
+      - MAX_UPLOAD_SIZE=52428800
+      - ENABLE_DOCS=false
+    depends_on:
+      ollama:
+        condition: service_healthy
+    networks:
+      - backend-network
+      - frontend-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    security_opt:
+      - no-new-privileges:true
+    read_only: false  # Backend needs write access for uploads/outputs
+    deploy:
+      resources:
+        limits:
+          cpus: '2'
+          memory: 4G
+
+  # Frontend service
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: questionnaire-frontend
+    # SECURITY: Only frontend is exposed to host
+    ports:
+      - "3000:8080"
+    depends_on:
+      - backend
+    networks:
+      - frontend-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    tmpfs:
+      - /var/cache/nginx:uid=1000,gid=1000
+      - /var/run:uid=1000,gid=1000
+      - /tmp:uid=1000,gid=1000
+    deploy:
+      resources:
+        limits:
+          cpus: '1'
+          memory: 512M
+
+# SECURITY: Named volumes instead of bind mounts
+volumes:
+  ollama_data:
+    driver: local
+  backend_data:
+    driver: local
+
+# SECURITY: Separate networks for isolation
+networks:
+  # Backend network: Only ollama and backend
+  backend-network:
+    driver: bridge
+    internal: false  # Needs internet for model downloads
+  
+  # Frontend network: Only frontend and backend
+  frontend-network:
+    driver: bridge
+    internal: false  # Needs internet for frontend access
